@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>كشف التراكمي — إلكترونيات واتصالات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;
+  --mmtaz-c:#3fb950;--mmtaz-bg:rgba(63,185,80,0.11);--mmtaz-b:rgba(63,185,80,0.22);
+  --jydja-c:#58a6ff;--jydja-bg:rgba(88,166,255,0.11);--jydja-b:rgba(88,166,255,0.22);
+  --jyd-c:#d2a21a;  --jyd-bg:rgba(210,162,26,0.11); --jyd-b:rgba(210,162,26,0.22);
+  --mqbl-c:#f85149; --mqbl-bg:rgba(248,81,73,0.11);  --mqbl-b:rgba(248,81,73,0.22);
+}
+html{font-size:15px}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* HEADER */
+.hdr{padding:1.1rem 1rem 0.9rem;background:var(--bg2);border-bottom:1px solid var(--border2)}
+.hdr-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(88,166,255,0.1);border:1px solid rgba(88,166,255,0.22);color:var(--accent);font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+.hdr h1{font-size:20px;font-weight:700;color:#fff;margin-bottom:3px}
+.hdr h1 span{color:var(--accent)}
+.hdr p{font-size:12px;color:var(--muted)}
+.hdr-meta{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.hdr-date{font-size:11px;color:var(--muted);background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 10px;white-space:nowrap;text-align:center}
+.hdr-date b{display:block;color:var(--text);font-size:12px}
+
+/* THRESHOLDS */
+.thresh{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0.6rem 1rem;background:rgba(88,166,255,0.03);border-bottom:1px solid var(--border);font-size:11px;color:var(--muted)}
+.thresh span{display:flex;align-items:center;gap:4px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:0.8rem 1rem;background:var(--bg)}
+@media(max-width:480px){.stats{grid-template-columns:repeat(3,1fr)}}
+.stat{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:9px 8px;text-align:center}
+.stat-n{font-size:22px;font-weight:700;line-height:1;margin-bottom:2px}
+.stat-l{font-size:10px;color:var(--muted)}
+.c-tot{color:var(--text)}
+.c-mmtaz{color:var(--mmtaz-c)}
+.c-jydja{color:var(--jydja-c)}
+.c-jyd{color:var(--jyd-c)}
+.c-mqbl{color:var(--mqbl-c)}
+
+/* CONTROLS */
+.ctrl{display:flex;flex-direction:column;gap:8px;padding:0.7rem 1rem;border-bottom:1px solid var(--border)}
+.ctrl-row{display:flex;gap:7px;flex-wrap:wrap}
+.ctrl input,.ctrl select{
+  font-family:'Cairo',sans-serif;font-size:13px;
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:8px;color:var(--text);padding:8px 12px;
+  outline:none;transition:border-color .2s;direction:rtl;width:100%
+}
+.ctrl input{flex:1;min-width:0}
+.ctrl select{flex:1;min-width:0;cursor:pointer}
+.ctrl input:focus,.ctrl select:focus{border-color:var(--accent)}
+.ctrl select option{background:#1c2128}
+
+/* TABLE WRAPPER */
+.tbl-wrap{overflow-x:auto;padding:0.6rem 1rem 2rem}
+
+/* CARDS MODE (mobile) */
+.cards{display:none;flex-direction:column;gap:8px;padding:0.6rem 1rem 2rem}
+@media(max-width:600px){
+  .tbl-wrap{display:none}
+  .cards{display:flex}
+}
+
+.card{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;position:relative}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+.card-rank{font-size:13px;font-weight:700;color:var(--muted);flex-shrink:0}
+.card-rank.r1{color:#ffd700;font-size:16px}
+.card-rank.r2{color:#c0c0c0;font-size:15px}
+.card-rank.r3{color:#cd7f32;font-size:15px}
+.card-name{font-size:13px;font-weight:600;color:var(--text);text-align:right;line-height:1.5}
+.card-badge{}
+.card-scores{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
+.card-score{background:var(--bg3);border-radius:7px;padding:6px 4px;text-align:center}
+.card-score-label{font-size:9px;color:var(--muted);margin-bottom:2px}
+.card-score-val{font-size:13px;font-weight:600;color:var(--text)}
+.card-footer{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border)}
+.card-total-label{font-size:11px;color:var(--muted)}
+.card-total-val{font-size:16px;font-weight:700;color:#fff}
+.card-pct{font-size:11px;color:var(--muted)}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:var(--bg3);border-bottom:1px solid var(--border2)}
+th{padding:9px 10px;font-size:11px;font-weight:600;color:var(--muted);text-align:center;white-space:nowrap}
+th.th-name{text-align:right}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+tbody tr:hover{background:rgba(255,255,255,0.025)}
+td{padding:10px 10px;text-align:center;font-size:13px;color:var(--text);white-space:nowrap}
+td.td-rank{font-size:12px;font-weight:700;color:var(--muted);width:36px}
+td.td-rank.r1{color:#ffd700;font-size:15px}
+td.td-rank.r2{color:#c0c0c0;font-size:14px}
+td.td-rank.r3{color:#cd7f32;font-size:14px}
+td.td-name{text-align:right;font-size:12.5px;font-weight:500;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+td.td-score{color:#cdd9e5}
+td.td-total{font-weight:700;font-size:14px;color:#fff}
+td.td-pct{font-size:11px;color:var(--muted)}
+
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.b-mmtaz{background:var(--mmtaz-bg);color:var(--mmtaz-c);border:1px solid var(--mmtaz-b)}
+.b-jydja{background:var(--jydja-bg);color:var(--jydja-c);border:1px solid var(--jydja-b)}
+.b-jyd  {background:var(--jyd-bg);  color:var(--jyd-c);  border:1px solid var(--jyd-b)}
+.b-mqbl {background:var(--mqbl-bg); color:var(--mqbl-c); border:1px solid var(--mqbl-b)}
+.no-res{text-align:center;padding:2.5rem;color:var(--muted);font-size:14px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-meta">
+    <div>
+      <div class="hdr-badge">🎓 جامعة الزقازيق — كلية الهندسة</div>
+      <h1>كشف <span>التراكمي</span> للطلاب</h1>
+      <p>قسم هندسة الإلكترونيات والاتصالات الكهربية</p>
+    </div>
+    <div class="hdr-date"><b>25/04/2026</b>تاريخ الطباعة</div>
+  </div>
+</div>
+
+<div class="thresh">
+  <span><span class="dot" style="background:var(--mmtaz-c)"></span>ممتاز ≥ 89.5%</span>
+  <span><span class="dot" style="background:var(--jydja-c)"></span>جيد جدًا ≥ 79.5%</span>
+  <span><span class="dot" style="background:var(--jyd-c)"></span>جيد ≥ 65%</span>
+  <span><span class="dot" style="background:var(--mqbl-c)"></span>مقبول ≥ 50%</span>
+  <span style="margin-right:auto;font-size:10px">الدرجة الكلية للسنة = 1500</span>
+</div>
+
+<div class="stats" id="statsBar"></div>
+
+<div class="ctrl">
+  <div class="ctrl-row">
+    <input type="text" id="searchInput" placeholder="🔍  ابحث باسم الطالب..." oninput="render()">
+  </div>
+  <div class="ctrl-row">
+    <select id="yearFilter" onchange="render()">
+      <option value="total">📊 المجموع التراكمي (4 سنوات)</option>
+      <option value="0">السنة الإعدادية</option>
+      <option value="1">السنة الأولى</option>
+      <option value="2">السنة الثانية</option>
+      <option value="3">السنة الثالثة</option>
+    </select>
+    <select id="gradeFilter" onchange="render()">
+      <option value="">كل التقديرات</option>
+      <option value="ممتاز">ممتاز</option>
+      <option value="جيد جدا">جيد جدا</option>
+      <option value="جيد">جيد</option>
+      <option value="مقبول">مقبول</option>
+    </select>
+  </div>
+</div>
+
+<div class="tbl-wrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+<div class="cards" id="cards"></div>
+
+<script>
+// Scores from PDF: [إعدادية, أولى, ثانية, ثالثة]
+// Names from original PDF document (correct order)
+const students = [
+  {id:1,  name:"ابراهيم محمد عبدالمجيد حسن",                      s:[1211,1191,1193,1319]},
+  {id:2,  name:"احمد اشرف عيسى احمد عيسي",                        s:[1231,1093,1028,1063]},
+  {id:3,  name:"احمد جمال محمد السيد الشوربجى",                    s:[1160,1126,1072,1200]},
+  {id:4,  name:"احمد سامح احمد محمد الشوادفى",                     s:[1342,1398,1392,1421]},
+  {id:5,  name:"احمد سعيد شوقى طه",                                s:[1161,1221,1138,1120]},
+  {id:6,  name:"احمد صبري محمد البيومي قابيل",                     s:[1209,1283,1309,1269]},
+  {id:7,  name:"احمد صالح محمد عبد السالم",                        s:[1173,1221,1226,1313]},
+  {id:8,  name:"احمد محمد رشاد احمد البنا",                        s:[1190,1200,1081,1169]},
+  {id:9,  name:"احمد محمد مدحت عبداللطيف رضوان",                   s:[1258,1267,1198,1318]},
+  {id:10, name:"احمد هانى محمد عبد العظيم محمد",                   s:[1259,1293,1192,1212]},
+  {id:11, name:"اسامه اشرف فوزى السيد",                            s:[1178,1103,1126,1204]},
+  {id:12, name:"اسالم رمضان احمد سيد احمد",                        s:[1170,1220,1054,1175]},
+  {id:13, name:"امنيه السباعي مرعي السباعي",                       s:[1164,1118,1048,1163]},
+  {id:14, name:"امنيه مصطفى الشبراوى كامل شحاته",                  s:[1192,1300,1299,1410]},
+  {id:15, name:"اميره عبدالناصر حسن احمد الجمال",                  s:[1256,1231,1260,1255]},
+  {id:16, name:"انس فهيم محمد طلعت الخولى",                        s:[1188,995,1084,1073]},
+  {id:17, name:"بسنت هانى السعيد غنيمى عمار",                      s:[1257,1219,1163,1238]},
+  {id:18, name:"تسنيم عبدالباسط رشاد محمود عبدالرحمن",             s:[1165,1251,1162,1059]},
+  {id:19, name:"تقي احمد فتحي عبدالعزيزداود",                      s:[1386,1384,1373,1420]},
+  {id:20, name:"جهاد مجدى محمد سيداحمد على حبيب",                  s:[1172,1210,1135,1203]},
+  {id:21, name:"حازم نصر امين نصر الهواري",                        s:[1241,1273,1220,1304]},
+  {id:22, name:"حسام حسن عبدالعزيز محمود حفنى",                    s:[1196,1202,1093,1080]},
+  {id:23, name:"حسن ماهر حسن المحروق",                             s:[1168,1158,1108,1239]},
+  {id:24, name:"خالد محمد فتحى عبدالحميد",                         s:[1322,1283,1175,1180]},
+  {id:25, name:"رحمه احمد مسعد رمضان محمد",                        s:[1194,1244,1280,1356]},
+  {id:26, name:"رحمه ضياء مسعد إمام نصر",                          s:[1273,1257,1284,1314]},
+  {id:27, name:"رغده نصر محمد احمد حسن عبد النبى",                 s:[1263,1284,1264,1317]},
+  {id:28, name:"زياد سعيد محمد ابراهيم عفيفى",                     s:[1227,1317,1250,1317]},
+  {id:29, name:"زياد مصطفى عبد الحفيظ مصطفى شعالن",               s:[1197,1122,1066,1218]},
+  {id:30, name:"سماح جوده محمد على هالل",                          s:[1240,1217,1133,1143]},
+  {id:31, name:"شادي حسام عيسى عبد الخالق",                        s:[1402,1399,1388,1422]},
+  {id:32, name:"شروق طارق محمد علي العجراوي",                      s:[1187,1056,1083,1180]},
+  {id:33, name:"عبد الرحمن عادل عبد الحميد محمود",                 s:[1183,1114,968,1047]},
+  {id:34, name:"عبد الرحمن عمرو السيد محمد السيد احمد سليم",       s:[1299,1332,1297,1194]},
+  {id:35, name:"عبد الله رضا فرج ابراهيم الشاعر",                  s:[1172,1261,1210,1335]},
+  {id:36, name:"عبد الله طارق ابراهيم السيد السيد",                s:[1344,1284,1245,1263]},
+  {id:37, name:"عبدالرحمن محمد عبدالمحسن الجوهري",                 s:[1243,1330,1337,1405]},
+  {id:38, name:"عبدالرحمن محمود عبدالرحمن محمود بسيونى",           s:[1213,1216,1289,1345]},
+  {id:39, name:"عبدالرحمن مدحت امام زويد",                         s:[1233,1206,1207,1225]},
+  {id:40, name:"عمر أشرف عبد المنجي عبد الرحمن",                   s:[1241,1262,1286,1358]},
+  {id:41, name:"عمر محمد محمد عبد الحميد احمد السيد",              s:[1234,1219,1141,1110]},
+  {id:42, name:"عمرو عماد رجب عشماوى عمر",                         s:[1214,1176,1122,1254]},
+  {id:43, name:"عمرو محمود محمد متولى",                             s:[1167,1134,1018,1206]},
+  {id:44, name:"فاطمه محمد السعيد سالم على باشا",                  s:[1233,1130,1061,1202]},
+  {id:45, name:"فاطمه محمد سعد احمد مصطفى",                        s:[1172,1056,1017,1041]},
+  {id:46, name:"كريم احمد فتحى محمد محمد",                         s:[1306,1340,1288,1362]},
+  {id:47, name:"كريم مصطفى دسوقى مصطفى دسوقى",                    s:[1267,1217,1124,1288]},
+  {id:48, name:"كريم هشام منصور عبد الحى",                         s:[1194,1151,1074,1173]},
+  {id:49, name:"لمياء ابراهيم محمد عزب عطيه",                      s:[1188,1210,1310,1381]},
+  {id:50, name:"محسن محمد السيد حامد الباز",                       s:[1162,1145,1080,1239]},
+  {id:51, name:"محمد السيد ابراهيم سيد موسى",                      s:[1221,1219,1191,1158]},
+  {id:52, name:"محمد ايمن نبوى عبدالمقصود",                        s:[1220,1211,1230,1247]},
+  {id:53, name:"محمد حسام صابر طه متولى",                          s:[1246,1291,1221,1285]},
+  {id:54, name:"محمد سامى عمر عبد العزيز",                         s:[1185,1123,1082,1029]},
+  {id:55, name:"محمد صبري عوده الجندى محمد عمارة",                 s:[1349,1367,1306,1320]},
+  {id:56, name:"محمد طارق السيد ابو العنين الباز",                 s:[1169,1171,1150,1199]},
+  {id:57, name:"محمد عبدالمنعم محمد رشاد احمد",                    s:[1337,1283,1154,1257]},
+  {id:58, name:"محمد عبده زكريا عبده محمد ابوسعده",               s:[1175,1116,1054,1110]},
+  {id:59, name:"محمد عالء الدين كرم السيد احمد",                   s:[1170,1281,1221,1353]},
+  {id:60, name:"محمد محمد محمد على يسن",                           s:[1245,1155,1082,1143]},
+  {id:61, name:"محمد محمود احمد محمد الدريني",                     s:[1260,1302,1137,1300]},
+  {id:62, name:"محمد هايسم عفيفى عفيفى عبد الوهاب",               s:[1369,1362,1354,1388]},
+  {id:63, name:"محمد وجيه محمد شحاته النجار",                      s:[1198,1188,1085,1075]},
+  {id:64, name:"محمد ياسر حسين محمد",                              s:[1341,1280,1184,1178]},
+  {id:65, name:"محمود السيد احمد عبداللطيف",                       s:[1183,1175,1282,1334]},
+  {id:66, name:"محمود جمال عبد الناصر محمد عطية الخولى",           s:[1220,1236,1204,1171]},
+  {id:67, name:"محمود عمار محمود محمد السيد خليفه",                s:[1196,1328,1300,1401]},
+  {id:68, name:"محمود محفوظ محمد عطيه كيالنى",                     s:[1248,1256,1173,1335]},
+  {id:69, name:"محمود محمد اسماعيل السعيد",                        s:[1236,1297,1184,1237]},
+  {id:70, name:"محمود هانى صباح حسن",                              s:[1196,1120,981,1035]},
+  {id:71, name:"مريم عمر اسماعيل على",                             s:[1189,1172,1054,1058]},
+  {id:72, name:"مصطفى السيد مصطفى احمد يوسف",                     s:[1179,1245,1057,1082]},
+  {id:73, name:"منة عبد المحسن نبوى السيد",                        s:[1190,1106,1092,1123]},
+  {id:74, name:"منه الله صبحي عبدالحكيم السيد شلبي",               s:[1189,1195,1095,1151]},
+  {id:75, name:"ميخائيل جرجس عياد جرجس",                           s:[1173,1066,1107,1089]},
+  {id:76, name:"ناجى محمود محمد عبداللطيف",                        s:[1283,1221,1164,1237]},
+  {id:77, name:"نادين عبده محمد ابراهيم سالم",                     s:[1260,1267,1253,1243]},
+  {id:78, name:"ندى عطيه عبدالعزيز عطيه",                          s:[1223,1232,1163,1276]},
+  {id:79, name:"ندى محمود سيد هالل سعيد",                          s:[1195,1165,1250,1275]},
+  {id:80, name:"نور الدين عمرو مصطفى نصرت محمد عنانى",            s:[1169,1202,1111,1068]},
+  {id:81, name:"هاجر السيد حماده مهدى",                            s:[1195,1130,1089,1074]},
+  {id:82, name:"هايدى عبد الرحمن ابراهيم عبد الرحمن",             s:[1273,1276,1225,1357]},
+  {id:83, name:"يحيى محمد عبدالمنعم عبدالمطلب",                   s:[1172,1199,1239,1379]},
+  {id:84, name:"يوسف احمد محمد مدحت لطفى كامل",                   s:[1197,1289,1170,1190]},
+];
+
+const MAX1=1500, MAX4=6000;
+const YL=["إعدادية","أولى","ثانية","ثالثة"];
+
+function grade(v,mx){
+  const p=v/mx*100;
+  if(p>=89.5)return"ممتاز";
+  if(p>=79.5)return"جيد جدا";
+  if(p>=65)  return"جيد";
+  if(p>=50)  return"مقبول";
+  return"راسب";
+}
+function bc(g){
+  if(g==="ممتاز")   return"b-mmtaz";
+  if(g==="جيد جدا") return"b-jydja";
+  if(g==="جيد")     return"b-jyd";
+  return"b-mqbl";
+}
+function pct(v,mx){return(v/mx*100).toFixed(1)+"%"}
+function rankCls(i){return i===0?"r1":i===1?"r2":i===2?"r3":""}
+function rankIcon(i){return i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1)}
+
+function render(){
+  const q=document.getElementById("searchInput").value.trim();
+  const yf=document.getElementById("yearFilter").value;
+  const gf=document.getElementById("gradeFilter").value;
+  const isTotal=yf==="total";
+  const yi=isTotal?-1:+yf;
+  const mx=isTotal?MAX4:MAX1;
+
+  let data=students.map(st=>{
+    const tot=st.s.reduce((a,b)=>a+b,0);
+    const val=isTotal?tot:st.s[yi];
+    const g=grade(val,mx);
+    return{...st,tot,val,g};
+  });
+  if(q) data=data.filter(st=>st.name.includes(q));
+  if(gf) data=data.filter(st=>st.g===gf);
+  data.sort((a,b)=>b.val-a.val);
+
+  // stats
+  const allG=students.map(st=>grade(st.s.reduce((a,b)=>a+b,0),MAX4));
+  const cnt=g=>allG.filter(x=>x===g).length;
+  document.getElementById("statsBar").innerHTML=`
+    <div class="stat"><div class="stat-n c-tot">${students.length}</div><div class="stat-l">الطلاب</div></div>
+    <div class="stat"><div class="stat-n c-mmtaz">${cnt("ممتاز")}</div><div class="stat-l">ممتاز</div></div>
+    <div class="stat"><div class="stat-n c-jydja">${cnt("جيد جدا")}</div><div class="stat-l">جيد جدا</div></div>
+    <div class="stat"><div class="stat-n c-jyd">${cnt("جيد")}</div><div class="stat-l">جيد</div></div>
+    <div class="stat"><div class="stat-n c-mqbl">${cnt("مقبول")}</div><div class="stat-l">مقبول</div></div>`;
+
+  // TABLE (desktop)
+  const thead=document.getElementById("thead");
+  if(isTotal){
+    thead.innerHTML=`<tr><th>#</th><th class="th-name">اسم الطالب</th>${YL.map(y=>`<th>${y}<br><small>/1500</small>`).join("")}<th>التراكمي<br><small>/6000</small></th><th>النسبة</th><th>التقدير</th></tr>`;
+  } else {
+    thead.innerHTML=`<tr><th>#</th><th class="th-name">اسم الطالب</th><th>المجموع<br><small>/1500</small></th><th>النسبة</th><th>التقدير</th></tr>`;
+  }
+  const tbody=document.getElementById("tbody");
+  if(!data.length){
+    tbody.innerHTML=`<tr><td colspan="9" class="no-res">لا توجد نتائج</td></tr>`;
+  } else {
+    tbody.innerHTML=data.map((st,i)=>{
+      const rc=rankCls(i);
+      const ri=rankIcon(i);
+      if(isTotal){
+        return`<tr><td class="td-rank ${rc}">${ri}</td><td class="td-name" title="${st.name}">${st.name}</td>${st.s.map(v=>`<td class="td-score">${v}</td>`).join("")}<td class="td-total">${st.tot}</td><td class="td-pct">${pct(st.tot,MAX4)}</td><td><span class="badge ${bc(st.g)}">${st.g}</span></td></tr>`;
+      } else {
+        return`<tr><td class="td-rank ${rc}">${ri}</td><td class="td-name" title="${st.name}">${st.name}</td><td class="td-total">${st.val}</td><td class="td-pct">${pct(st.val,MAX1)}</td><td><span class="badge ${bc(st.g)}">${st.g}</span></td></tr>`;
+      }
+    }).join("");
+  }
+
+  // CARDS (mobile)
+  const cards=document.getElementById("cards");
+  if(!data.length){
+    cards.innerHTML=`<div class="no-res">لا توجد نتائج</div>`;
+  } else {
+    cards.innerHTML=data.map((st,i)=>{
+      const rc=rankCls(i);
+      const ri=rankIcon(i);
+      const scoresHTML=isTotal
+        ? YL.map((y,j)=>`<div class="card-score"><div class="card-score-label">${y}</div><div class="card-score-val">${st.s[j]}</div></div>`).join("")
+        : `<div class="card-score" style="grid-column:1/-1"><div class="card-score-label">السنة: ${YL[yi]}</div><div class="card-score-val" style="font-size:20px">${st.val}</div></div>`;
+      const totalSection=isTotal
+        ? `<div class="card-footer"><div><div class="card-total-label">المجموع التراكمي</div><div class="card-total-val">${st.tot}<span style="font-size:12px;color:var(--muted)"> / 6000</span></div></div><div class="card-pct">${pct(st.tot,MAX4)}</div><span class="badge ${bc(st.g)}">${st.g}</span></div>`
+        : `<div class="card-footer"><div class="card-pct">${pct(st.val,MAX1)}</div><span class="badge ${bc(st.g)}">${st.g}</span></div>`;
+      return`<div class="card">
+        <div class="card-top">
+          <div class="card-rank ${rc}">${ri}</div>
+          <div class="card-name">${st.name}</div>
+        </div>
+        <div class="card-scores">${scoresHTML}</div>
+        ${totalSection}
+      </div>`;
+    }).join("");
+  }
+}
+render();
+</script>
+</body>
+</html>
